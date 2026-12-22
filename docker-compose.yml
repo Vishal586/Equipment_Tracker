@@ -1,0 +1,19 @@
+services:
+  mongo:
+    image: mongo:7
+    volumes: [mongo-data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      retries: 20
+  app:
+    build: .
+    ports: ["4000:4000"]
+    environment:
+      MONGO_URI: mongodb://mongo:27017/equipment
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+    depends_on:
+      mongo: { condition: service_healthy }
+    restart: unless-stopped
+volumes:
+  mongo-data:
